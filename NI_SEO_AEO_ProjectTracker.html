@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NI · SEO/AEO Command Centre</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+:root {
+  --bg: #040404;
+  --surface: #0e0e0e;
+  --card: #141414;
+  --card2: #1a1a1a;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --g1: #582A90;
+  --g2: #911961;
+  --g3: #B61A3F;
+  --yellow: #FCE205;
+  --text: #f0f0f0;
+  --muted: #777;
+  --faint: #333;
+  --success: #2ecc71;
+  --warn: #f39c12;
+  --danger: #e74c3c;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-main {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--g1), var(--g3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.logo-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+.nav-section {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 10px 18px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  user-select: none;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active {
+  color: var(--text);
+  background: rgba(88,42,144,0.12);
+  border-left-color: var(--g2);
+}
+.nav-icon { font-size: 14px; width: 16px; text-align: center; }
+
+.sidebar-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--faint);
+  letter-spacing: 1px;
+}
+
+/* MAIN */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { color: var(--text); border-color: var(--g2); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--g1), var(--g3));
+  border: none;
+  color: #fff;
+  font-weight: 500;
+}
+.btn-primary:hover { opacity: 0.9; color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 9px; }
+.btn-danger { border-color: rgba(231,76,60,0.4); color: #e74c3c; }
+.btn-danger:hover { background: rgba(231,76,60,0.1); border-color: #e74c3c; }
+
+/* CONTENT */
+.content { padding: 24px 28px; flex: 1; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── DASHBOARD ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--g1), var(--g3));
+}
+.kpi-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--g1), var(--g3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.kpi-lbl { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+.widget {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+.widget-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--g2);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Progress bars */
+.prog-item { margin-bottom: 10px; }
+.prog-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.prog-label span:first-child { color: #ccc; }
+.prog-label span:last-child { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+.prog-bar { height: 4px; background: var(--faint); border-radius: 0; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--g1), var(--g3)); transition: width 0.5s; }
+
+/* Recent tasks list */
+.task-mini { padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.task-mini:last-child { border-bottom: none; }
+.task-mini-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot-done { background: var(--success); }
+.dot-progress { background: var(--warn); }
+.dot-todo { background: var(--faint); }
+.dot-blocked { background: var(--danger); }
+.task-mini-text { flex: 1; font-size: 12px; color: #ccc; }
+.task-mini-owner { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); background: var(--card2); padding: 2px 6px; }
+
+/* ── TASKS ── */
+.task-controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+.filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn.active { border-color: var(--g2); color: var(--text); background: rgba(145,25,97,0.12); }
+.search-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  width: 200px;
+  outline: none;
+}
+.search-box:focus { border-color: var(--g1); }
+.search-box::placeholder { color: var(--faint); }
+
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--faint);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.task-card:hover { border-color: var(--border2); background: var(--card2); }
+.task-card.border-done { border-left-color: var(--success); }
+.task-card.border-progress { border-left-color: var(--warn); }
+.task-card.border-todo { border-left-color: var(--faint); }
+.task-card.border-blocked { border-left-color: var(--danger); }
+
+.task-check {
+  width: 16px; height: 16px;
+  border: 1px solid var(--border2);
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--success);
+  transition: all 0.15s;
+}
+.task-check:hover { border-color: var(--success); }
+.task-check.checked { background: rgba(46,204,113,0.15); border-color: var(--success); }
+
+.task-body { flex: 1; }
+.task-name { color: #ddd; font-size: 13px; margin-bottom: 5px; line-height: 1.4; }
+.task-name.done-text { text-decoration: line-through; color: var(--muted); }
+.task-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border: 1px solid;
+}
+.tag-pillar { border-color: rgba(88,42,144,0.4); color: #c8a8f8; background: rgba(88,42,144,0.1); }
+.tag-owner { border-color: rgba(145,25,97,0.4); color: #e888c0; background: rgba(145,25,97,0.1); }
+.tag-month { border-color: rgba(252,226,5,0.3); color: var(--yellow); background: rgba(252,226,5,0.05); }
+.tag-status-done { border-color: rgba(46,204,113,0.4); color: var(--success); background: rgba(46,204,113,0.08); }
+.tag-status-progress { border-color: rgba(243,156,18,0.4); color: var(--warn); background: rgba(243,156,18,0.08); }
+.tag-status-todo { border-color: var(--faint); color: var(--muted); background: transparent; }
+.tag-status-blocked { border-color: rgba(231,76,60,0.4); color: var(--danger); background: rgba(231,76,60,0.08); }
+
+.task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--faint);
+  cursor: pointer;
+  padding: 4px 6px;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+.icon-btn:hover { color: var(--muted); border-color: var(--border); }
+
+/* ── KPI TRACKER ── */
+.kpi-table-wrap { overflow-x: auto; }
+table.kpi-table { width: 100%; border-collapse: collapse; }
+table.kpi-table th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--card2);
+  white-space: nowrap;
+}
+table.kpi-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-size: 12.5px;
+}
+table.kpi-table tr:hover td { background: rgba(255,255,255,0.015); }
+.kpi-current-input {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  width: 90px;
+  outline: none;
+  text-align: center;
+}
+.kpi-current-input:focus { border-color: var(--g1); }
+.status-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.on-track { background: var(--success); }
+.at-risk { background: var(--warn); }
+.off-track { background: var(--danger); }
+.na-track { background: var(--faint); }
+
+/* ── AEO MONITOR ── */
+.aeo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.aeo-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+.aeo-kw { font-size: 13px; color: #ddd; margin-bottom: 8px; font-weight: 500; }
+.aeo-engines { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.engine-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 3px 8px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.engine-badge.cited { border-color: rgba(46,204,113,0.5); color: var(--success); background: rgba(46,204,113,0.1); }
+.engine-badge.not-cited { border-color: var(--faint); color: var(--muted); background: transparent; }
+.engine-badge:hover { opacity: 0.8; }
+.aeo-note {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: #aaa;
+  padding: 5px 8px;
+  font-size: 11px;
+  width: 100%;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  resize: none;
+  height: 50px;
+  margin-top: 8px;
+}
+.aeo-note:focus { border-color: var(--g1); }
+.aeo-date { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--faint); margin-top: 6px; }
+
+/* ── CONTENT CALENDAR ── */
+.cal-filter { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.cal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--faint);
+  padding: 14px;
+}
+.cal-card.status-published { border-top-color: var(--success); }
+.cal-card.status-draft { border-top-color: var(--warn); }
+.cal-card.status-planned { border-top-color: var(--faint); }
+.cal-kw { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--g2); margin-bottom: 4px; letter-spacing: 0.5px; }
+.cal-title { font-size: 12.5px; color: #ddd; margin-bottom: 8px; line-height: 1.4; }
+.cal-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cal-status {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 2px 8px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.cal-status.published { border-color: rgba(46,204,113,0.4); color: var(--success); }
+.cal-status.draft { border-color: rgba(243,156,18,0.4); color: var(--warn); }
+.cal-status.planned { border-color: var(--faint); color: var(--muted); }
+.cal-url {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+  margin-top: 6px;
+  text-decoration: none;
+}
+.cal-url:hover { color: var(--g2); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+}
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, var(--g1), var(--g3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.form-group { margin-bottom: 14px; }
+.form-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+  display: block;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 9px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--g1); }
+.form-select option { background: var(--card2); }
+.form-textarea { resize: vertical; min-height: 70px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── LISTINGS ── */
+.listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.listing-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+.listing-name { font-size: 13.5px; color: #ddd; font-weight: 500; margin-bottom: 4px; }
+.listing-url { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+.listing-status {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 3px 10px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-block;
+  margin-bottom: 8px;
+}
+.listing-status.claimed { border-color: rgba(46,204,113,0.4); color: var(--success); }
+.listing-status.pending { border-color: rgba(243,156,18,0.4); color: var(--warn); }
+.listing-status.unclaimed { border-color: var(--faint); color: var(--muted); }
+.listing-notes {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+/* ── BACKLINKS ── */
+.bl-table { width: 100%; border-collapse: collapse; }
+.bl-table th {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--card2);
+}
+.bl-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 12px; color: #ccc; }
+.bl-table tr:hover td { background: rgba(255,255,255,0.015); }
+
+/* ── SAVE INDICATOR ── */
+.save-indicator {
+  position: fixed;
+  bottom: 16px;
+  right: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--success);
+  background: var(--card);
+  border: 1px solid rgba(46,204,113,0.3);
+  padding: 6px 12px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 300;
+}
+.save-indicator.show { opacity: 1; }
+
+/* ── UTILITY ── */
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.section-head h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+.empty-state { text-align: center; padding: 48px; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1px; }
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-220px); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .menu-toggle { display: flex; }
+}
+
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-main">NETWORK INTELLIGENCE</div>
+      <div class="logo-sub">SEO · AEO Command Centre</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" onclick="navigate('dashboard', this)">
+        <span class="nav-icon">◈</span> Dashboard
+      </div>
+      <div class="nav-section">Execution</div>
+      <div class="nav-item" onclick="navigate('tasks', this)">
+        <span class="nav-icon">◻</span> Task Board
+      </div>
+      <div class="nav-item" onclick="navigate('calendar', this)">
+        <span class="nav-icon">◷</span> Content Calendar
+      </div>
+      <div class="nav-item" onclick="navigate('backlinks', this)">
+        <span class="nav-icon">⇆</span> Link Building
+      </div>
+      <div class="nav-section">Monitoring</div>
+      <div class="nav-item" onclick="navigate('kpis', this)">
+        <span class="nav-icon">▲</span> KPI Tracker
+      </div>
+      <div class="nav-item" onclick="navigate('aeo', this)">
+        <span class="nav-icon">◉</span> AEO Monitor
+      </div>
+      <div class="nav-item" onclick="navigate('listings', this)">
+        <span class="nav-icon">◈</span> Directories
+      </div>
+    </nav>
+    <div class="sidebar-footer">v1.0 · NI INTERNAL ONLY</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="page-title">DASHBOARD</div>
+      </div>
+      <div class="topbar-right">
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)" id="current-date"></span>
+        <button class="btn btn-sm" onclick="resetAllData()">Reset Data</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="kpi-grid" id="dash-kpi-grid"></div>
+        <div class="dash-grid">
+          <div class="widget">
+            <div class="widget-title">Pillar Progress</div>
+            <div id="pillar-progress"></div>
+          </div>
+          <div class="widget">
+            <div class="widget-title">Recent Tasks <span style="color:var(--muted);font-size:9px" id="recent-count"></span></div>
+            <div id="recent-tasks-list"></div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="widget">
+            <div class="widget-title">AEO Citation Rate</div>
+            <div id="aeo-summary"></div>
+          </div>
+          <div class="widget">
+            <div class="widget-title">Content Calendar Status</div>
+            <div id="cal-summary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TASKS ── -->
+      <div class="panel" id="panel-tasks">
+        <div class="section-head">
+          <h2>Task Board</h2>
+          <button class="btn btn-primary" onclick="openTaskModal()">+ Add Task</button>
+        </div>
+        <div class="task-controls">
+          <input class="search-box" id="task-search" placeholder="Search tasks..." oninput="renderTasks()">
+          <div class="filter-group" id="status-filters">
+            <button class="filter-btn active" onclick="setFilter('status','all',this)">All</button>
+            <button class="filter-btn" onclick="setFilter('status','todo',this)">To Do</button>
+            <button class="filter-btn" onclick="setFilter('status','progress',this)">In Progress</button>
+            <button class="filter-btn" onclick="setFilter('status','done',this)">Done</button>
+            <button class="filter-btn" onclick="setFilter('status','blocked',this)">Blocked</button>
+          </div>
+          <div class="filter-group" id="pillar-filters">
+            <button class="filter-btn active" onclick="setFilter('pillar','all',this)">All Pillars</button>
+            <button class="filter-btn" onclick="setFilter('pillar','Content',this)">Content</button>
+            <button class="filter-btn" onclick="setFilter('pillar','Technical',this)">Technical</button>
+            <button class="filter-btn" onclick="setFilter('pillar','AEO',this)">AEO</button>
+            <button class="filter-btn" onclick="setFilter('pillar','Off-Page',this)">Off-Page</button>
+            <button class="filter-btn" onclick="setFilter('pillar','CRO',this)">CRO</button>
+            <button class="filter-btn" onclick="setFilter('pillar','Listings',this)">Listings</button>
+          </div>
+        </div>
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <!-- ── CONTENT CALENDAR ── -->
+      <div class="panel" id="panel-calendar">
+        <div class="section-head">
+          <h2>Content Calendar</h2>
+          <button class="btn btn-primary" onclick="openCalModal()">+ Add Blog</button>
+        </div>
+        <div class="cal-filter" id="cal-month-filters"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <!-- ── LINK BUILDING ── -->
+      <div class="panel" id="panel-backlinks">
+        <div class="section-head">
+          <h2>Link Building Tracker</h2>
+          <button class="btn btn-primary" onclick="openLinkModal()">+ Add Opportunity</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="bl-table">
+            <thead>
+              <tr>
+                <th>Target Domain / Publication</th>
+                <th>Type</th>
+                <th>KW / Topic</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th>Outreach Date</th>
+                <th>Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="link-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── KPI TRACKER ── -->
+      <div class="panel" id="panel-kpis">
+        <div class="section-head">
+          <h2>KPI Tracker</h2>
+          <button class="btn" onclick="saveKPIs()">Save Updates</button>
+        </div>
+        <div class="kpi-table-wrap">
+          <table class="kpi-table" id="kpi-table"></table>
+        </div>
+      </div>
+
+      <!-- ── AEO MONITOR ── -->
+      <div class="panel" id="panel-aeo">
+        <div class="section-head">
+          <h2>AEO Citation Monitor</h2>
+          <button class="btn btn-primary" onclick="openAEOModal()">+ Add Keyword</button>
+        </div>
+        <div class="aeo-grid" id="aeo-grid"></div>
+      </div>
+
+      <!-- ── DIRECTORIES ── -->
+      <div class="panel" id="panel-listings">
+        <div class="section-head">
+          <h2>Directory & Listing Manager</h2>
+          <button class="btn btn-primary" onclick="openListingModal()">+ Add Directory</button>
+        </div>
+        <div class="listing-grid" id="listing-grid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-title" id="task-modal-title">Add Task</div>
+    <input type="hidden" id="task-edit-id">
+    <div class="form-group">
+      <label class="form-label">Task Name</label>
+      <input class="form-input" id="task-name" placeholder="e.g. Publish CTEM blog">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pillar</label>
+      <select class="form-select" id="task-pillar">
+        <option>Content</option><option>Technical</option><option>AEO</option>
+        <option>Off-Page</option><option>CRO</option><option>Listings</option><option>EEAT</option><option>Strategy</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Owner</label>
+      <select class="form-select" id="task-owner">
+        <option>Deepak</option><option>Amruta</option><option>Amol</option>
+        <option>Consultant</option><option>KK</option><option>Deepak + Amol</option>
+        <option>Deepak + Consultant</option><option>Consultant + KK</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Month</label>
+      <select class="form-select" id="task-month">
+        <option>May 2026</option><option>Jun 2026</option><option>Jul 2026</option>
+        <option>Aug 2026</option><option>Sep 2026</option><option>Oct 2026</option>
+        <option>Nov 2026</option><option>Dec 2026</option><option>Jan 2027</option><option>Feb 2027</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="task-status">
+        <option value="todo">To Do</option><option value="progress">In Progress</option>
+        <option value="done">Done</option><option value="blocked">Blocked</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="task-notes" placeholder="Any details, links, blockers..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cal-modal">
+  <div class="modal">
+    <div class="modal-title">Add Blog Entry</div>
+    <input type="hidden" id="cal-edit-id">
+    <div class="form-group">
+      <label class="form-label">Target Keyword</label>
+      <input class="form-input" id="cal-kw" placeholder="e.g. generative ai security">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Blog Title</label>
+      <input class="form-input" id="cal-title" placeholder="Suggested title">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Month</label>
+      <select class="form-select" id="cal-month">
+        <option>May 2026</option><option>Jun 2026</option><option>Jul 2026</option>
+        <option>Aug 2026</option><option>Sep 2026</option><option>Oct 2026</option>
+        <option>Nov 2026</option><option>Dec 2026</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Funnel Stage</label>
+      <select class="form-select" id="cal-funnel">
+        <option>BOFU</option><option>MOFU</option><option>TOFU</option><option>TOFU/MOFU</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Owner</label>
+      <select class="form-select" id="cal-owner">
+        <option>Consultant</option><option>KK</option><option>Deepak</option><option>Amruta</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="cal-status">
+        <option value="planned">Planned</option><option value="draft">Draft</option><option value="published">Published</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Live URL (if published)</label>
+      <input class="form-input" id="cal-url" placeholder="https://www.networkintelligence.ai/blogs/...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('cal-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCalEntry()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="link-modal">
+  <div class="modal">
+    <div class="modal-title">Add Link Opportunity</div>
+    <input type="hidden" id="link-edit-id">
+    <div class="form-group">
+      <label class="form-label">Target Domain / Publication</label>
+      <input class="form-input" id="link-domain" placeholder="e.g. darkreading.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-select" id="link-type">
+        <option>Guest Post</option><option>Digital PR</option><option>Resource Link</option>
+        <option>Broken Link</option><option>Podcast</option><option>Directory</option><option>Partner</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Topic / Keyword</label>
+      <input class="form-input" id="link-topic" placeholder="e.g. AI pentesting">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Owner</label>
+      <select class="form-select" id="link-owner">
+        <option>Deepak</option><option>Consultant</option><option>KK</option><option>Deepak + Consultant</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="link-status">
+        <option value="identified">Identified</option><option value="outreach">Outreach Sent</option>
+        <option value="negotiating">Negotiating</option><option value="acquired">Link Acquired</option><option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="link-notes" placeholder="Contact person, terms, target URL..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('link-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLinkEntry()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="aeo-modal">
+  <div class="modal">
+    <div class="modal-title">Add AEO Keyword</div>
+    <div class="form-group">
+      <label class="form-label">Keyword / Question</label>
+      <input class="form-input" id="aeo-kw-input" placeholder="e.g. best cloud security companies">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('aeo-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAEOKeyword()">Add</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="listing-modal">
+  <div class="modal">
+    <div class="modal-title">Add Directory</div>
+    <div class="form-group">
+      <label class="form-label">Directory Name</label>
+      <input class="form-input" id="list-name" placeholder="e.g. G2">
+    </div>
+    <div class="form-group">
+      <label class="form-label">URL</label>
+      <input class="form-input" id="list-url" placeholder="https://g2.com/...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="list-status">
+        <option value="unclaimed">Unclaimed</option><option value="pending">Pending</option><option value="claimed">Claimed & Updated</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="list-notes" placeholder="Last updated, reviews count, issues..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('listing-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveListing()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="save-indicator" id="save-indicator">✓ SAVED</div>
+
+<script>
+// ── STATE ──
+const STORE_KEY = 'ni_seo_pm_v2';
+let state = {
+  tasks: [],
+  calendar: [],
+  backlinks: [],
+  kpis: [],
+  aeo: [],
+  listings: []
+};
+let filters = { status: 'all', pillar: 'all' };
+
+// ── DEFAULT DATA ──
+const defaultTasks = [
+  { id: t(), name: 'Migrate agency assets (KW research, calendars, backlog) to in-house tracker', pillar: 'Strategy', owner: 'Deepak', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Set up SEMrush Position Tracking for 50 priority keywords', pillar: 'Technical', owner: 'Deepak', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Run full technical audit — document issues, create sprint backlog', pillar: 'Technical', owner: 'Deepak', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Implement outstanding internal links from agency backlog (all 0.0 rows)', pillar: 'Technical', owner: 'Deepak + Consultant', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Add FAQ schema to top 10 highest-traffic blogs', pillar: 'AEO', owner: 'Deepak + Amol', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Set up GA4 Exploration report for blog performance', pillar: 'Technical', owner: 'Deepak', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Claim and update G2 and Clutch listings', pillar: 'Listings', owner: 'Deepak', month: 'May 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Roll out in-content CTAs on top 20 organic traffic blogs', pillar: 'CRO', owner: 'Deepak + Amol', month: 'Jun 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Gate first 2 lead magnets (compliance checklist + SOC 2 assessment) in HubSpot', pillar: 'CRO', owner: 'Deepak', month: 'Jun 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Create author bio pages for KK, Amit, Arun, Pratik', pillar: 'EEAT', owner: 'Consultant + Amol', month: 'Jun 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'First AEO monitoring report — 20 keywords in ChatGPT + Perplexity', pillar: 'AEO', owner: 'Deepak', month: 'Jun 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Outreach to 3 external publications for guest posts (KK byline)', pillar: 'Off-Page', owner: 'Deepak + Consultant', month: 'Jun 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Begin Cybersecurity Glossary hub — first 5 pages (CTEM, MDR, AI SPM, DPDP, Zero Trust)', pillar: 'Content', owner: 'Consultant + Deepak', month: 'Jul 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Formalise KK YouTube → Blog loop — first 2 webinar-to-blog conversions', pillar: 'Content', owner: 'Consultant', month: 'Jul 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Launch compliance comparison pages — SOC 2 vs ISO 27001, SOC 2 vs HIPAA, SOC 2 vs NIST', pillar: 'Content', owner: 'Consultant + Deepak', month: 'Jul 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Gartner Peer Insights, UpCity, GoodFirms listings claimed and updated', pillar: 'Listings', owner: 'Deepak', month: 'Jul 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Begin exit-intent popup rollout on 10 blogs', pillar: 'CRO', owner: 'Amol + Deepak', month: 'Jun 2026', status: 'todo', notes: '' },
+  { id: t(), name: 'Black Hat USA — publish reactive content within 48hrs of each session', pillar: 'Content', owner: 'Consultant + Deepak', month: 'Aug 2026', status: 'todo', notes: 'Aug 1–6, 2026' },
+  { id: t(), name: 'First podcast outreach — pitch KK to 5 cybersecurity podcasts', pillar: 'Off-Page', owner: 'Deepak', month: 'Aug 2026', status: 'todo', notes: 'Target: Risky Business, Darknet Diaries, The Privacy Guru' },
+  { id: t(), name: 'First Clarity review session — UX issues list to Amol', pillar: 'CRO', owner: 'Deepak', month: 'Jun 2026', status: 'todo', notes: '' },
+];
+
+const defaultKPIs = [
+  { id: 'k1', metric: 'Organic Monthly Sessions', baseline: '~4,200', t3: '5,000', t6: '7,000', t12: '12,000', tool: 'GA4', current: '', unit: '' },
+  { id: 'k2', metric: 'Non-Branded Organic Sessions', baseline: '~3,100', t3: '3,800', t6: '5,500', t12: '9,500', tool: 'GA4 + GSC', current: '', unit: '' },
+  { id: 'k3', metric: 'Keywords Ranking Top 10', baseline: 'Audit TBD', t3: '+20%', t6: '+50%', t12: '+100%', tool: 'SEMrush', current: '', unit: '' },
+  { id: 'k4', metric: 'Organic MQLs / Month', baseline: '~2–3', t3: '5', t6: '10', t12: '20', tool: 'HubSpot + GA4', current: '', unit: '' },
+  { id: 'k5', metric: 'Lead Magnet Downloads / Month', baseline: '0', t3: '20', t6: '50', t12: '150', tool: 'HubSpot', current: '', unit: '' },
+  { id: 'k6', metric: 'Domain Authority (SEMrush)', baseline: 'TBD', t3: '+2 pts', t6: '+5 pts', t12: '+10 pts', tool: 'SEMrush', current: '', unit: '' },
+  { id: 'k7', metric: 'Backlinks Acquired (in-house)', baseline: '0', t3: '6', t6: '18', t12: '40', tool: 'SEMrush', current: '', unit: '' },
+  { id: 'k8', metric: 'AEO Citation Rate (20 target KWs)', baseline: '0–5%', t3: '10%', t6: '25%', t12: '50%', tool: 'Manual audit', current: '', unit: '%' },
+  { id: 'k9', metric: 'Blogs Published (from May 2026)', baseline: '0', t3: '15', t6: '30', t12: '65', tool: 'CMS', current: '', unit: '' },
+  { id: 'k10', metric: 'Directory Listings Active', baseline: '2–3', t3: '8', t6: '12', t12: '15', tool: 'Tracker', current: '', unit: '' },
+  { id: 'k11', metric: 'Glossary Pages Live', baseline: '0', t3: '5', t6: '15', t12: '30', tool: 'CMS', current: '', unit: '' },
+  { id: 'k12', metric: 'Avg Bounce Rate (Organic)', baseline: 'TBD', t3: '–5%', t6: '–10%', t12: '–15%', tool: 'GA4 + Clarity', current: '', unit: '' },
+];
+
+const defaultAEO = [
+  { id: t(), keyword: 'best cloud security companies', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'AI pentesting firms', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'managed detection and response services', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'SOC 2 compliance consulting', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'ISO 27001 certification consultants', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'cybersecurity consulting firms India', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'CTEM continuous threat exposure management', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+  { id: t(), keyword: 'AI cloud security platform', engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' },
+];
+
+const defaultListings = [
+  { id: t(), name: 'G2', url: 'https://g2.com', status: 'unclaimed', notes: 'Priority — high domain authority, buyer intent traffic' },
+  { id: t(), name: 'Clutch', url: 'https://clutch.co', status: 'unclaimed', notes: 'Strong for B2B cybersecurity services' },
+  { id: t(), name: 'Gartner Peer Insights', url: 'https://gartner.com/en/peer-insights', status: 'unclaimed', notes: 'Critical for enterprise buyer credibility' },
+  { id: t(), name: 'Capterra', url: 'https://capterra.com', status: 'unclaimed', notes: '' },
+  { id: t(), name: 'UpCity', url: 'https://upcity.com', status: 'unclaimed', notes: '' },
+  { id: t(), name: 'GoodFirms', url: 'https://goodfirms.co', status: 'unclaimed', notes: '' },
+  { id: t(), name: 'Cyberseek', url: 'https://cyberseek.org', status: 'unclaimed', notes: 'Cybersecurity-specific directory' },
+  { id: t(), name: 'Crunchbase', url: 'https://crunchbase.com', status: 'unclaimed', notes: 'Entity signal for AI search engines' },
+  { id: t(), name: 'CREST Member Listing', url: 'https://crest-approved.org', status: 'unclaimed', notes: 'Already CREST-accredited — ensure listing is updated' },
+];
+
+const defaultCalendar = [
+  { id: t(), keyword: 'generative ai security', title: 'Generative AI Security: Trends, Threats & Mitigation Strategies', month: 'May 2026', funnel: 'MOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'ai security posture management', title: 'What Is AI Security Posture Management (AI-SPM)?', month: 'May 2026', funnel: 'TOFU/MOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'top cybersecurity consulting firms 2026', title: 'Top 10 Cybersecurity Consulting Firms in 2026', month: 'May 2026', funnel: 'BOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'ctem continuous threat exposure management', title: 'What is CTEM? A Complete Guide to Continuous Threat Exposure Management', month: 'Jun 2026', funnel: 'MOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'soc 2 vs iso 27001', title: 'SOC 2 vs ISO 27001: Which Framework Does Your Business Need?', month: 'Jun 2026', funnel: 'BOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'healthcare cybersecurity consulting', title: 'What is Healthcare Cybersecurity? Complete 2026 Guide', month: 'Jun 2026', funnel: 'TOFU/MOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'secops automation', title: 'What is SecOps Automation: Best Practices, Challenges, and Where to Start', month: 'Jul 2026', funnel: 'TOFU/MOFU', owner: 'Consultant', status: 'planned', url: '' },
+  { id: t(), keyword: 'hitrust fast-track compliance', title: 'HITRUST Fast-Track: How to Achieve Certification Faster', month: 'Jul 2026', funnel: 'BOFU', owner: 'Consultant', status: 'planned', url: '' },
+];
+
+// ── UTILS ──
+function t() { return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+
+function load() {
+  const saved = localStorage.getItem(STORE_KEY);
+  if (saved) {
+    try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {}
+  }
+  if (!state.tasks.length) state.tasks = defaultTasks;
+  if (!state.kpis.length) state.kpis = defaultKPIs;
+  if (!state.aeo.length) state.aeo = defaultAEO;
+  if (!state.listings.length) state.listings = defaultListings;
+  if (!state.calendar.length) state.calendar = defaultCalendar;
+}
+
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  const ind = document.getElementById('save-indicator');
+  ind.classList.add('show');
+  setTimeout(() => ind.classList.remove('show'), 1500);
+}
+
+function resetAllData() {
+  if (!confirm('Reset all data to defaults? This cannot be undone.')) return;
+  localStorage.removeItem(STORE_KEY);
+  state = { tasks: [], calendar: [], backlinks: [], kpis: [], aeo: [], listings: [] };
+  load();
+  renderAll();
+}
+
+// ── NAVIGATION ──
+function navigate(panel, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + panel).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = panel.toUpperCase().replace('-', ' ');
+  renderPanel(panel);
+}
+
+function renderPanel(panel) {
+  if (panel === 'dashboard') renderDashboard();
+  else if (panel === 'tasks') renderTasks();
+  else if (panel === 'calendar') renderCalendar();
+  else if (panel === 'backlinks') renderBacklinks();
+  else if (panel === 'kpis') renderKPIs();
+  else if (panel === 'aeo') renderAEO();
+  else if (panel === 'listings') renderListings();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── DASHBOARD ──
+function renderDashboard() {
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.status === 'done').length;
+  const progress = state.tasks.filter(t => t.status === 'progress').length;
+  const blocked = state.tasks.filter(t => t.status === 'blocked').length;
+  const calPub = state.calendar.filter(c => c.status === 'published').length;
+  const blAcquired = state.backlinks.filter(b => b.status === 'acquired').length;
+  const listingsClaimed = state.listings.filter(l => l.status === 'claimed').length;
+
+  document.getElementById('dash-kpi-grid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-val">${done}/${total}</div><div class="kpi-lbl">Tasks Done</div><div class="kpi-sub">${progress} in progress</div></div>
+    <div class="kpi-card"><div class="kpi-val">${calPub}</div><div class="kpi-lbl">Blogs Published</div><div class="kpi-sub">${state.calendar.length - calPub} planned/draft</div></div>
+    <div class="kpi-card"><div class="kpi-val">${blAcquired}</div><div class="kpi-lbl">Links Acquired</div><div class="kpi-sub">${state.backlinks.length} total in tracker</div></div>
+    <div class="kpi-card"><div class="kpi-val">${listingsClaimed}</div><div class="kpi-lbl">Directories Active</div><div class="kpi-sub">${state.listings.length - listingsClaimed} pending</div></div>
+    <div class="kpi-card"><div class="kpi-val">${blocked}</div><div class="kpi-lbl">Blocked Tasks</div><div class="kpi-sub">Needs attention</div></div>
+    <div class="kpi-card"><div class="kpi-val">${aeoRate()}%</div><div class="kpi-lbl">AEO Citation Rate</div><div class="kpi-sub">Across tracked keywords</div></div>
+  `;
+
+  const pillars = ['Content','Technical','AEO','Off-Page','CRO','EEAT','Listings'];
+  document.getElementById('pillar-progress').innerHTML = pillars.map(p => {
+    const pts = state.tasks.filter(t => t.pillar === p);
+    const pDone = pts.filter(t => t.status === 'done').length;
+    const pct = pts.length ? Math.round(pDone/pts.length*100) : 0;
+    return `<div class="prog-item">
+      <div class="prog-label"><span>${p}</span><span>${pDone}/${pts.length}</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const recent = [...state.tasks].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)).slice(0,6);
+  document.getElementById('recent-count').textContent = recent.length ? `(${recent.length} recent)` : '';
+  document.getElementById('recent-tasks-list').innerHTML = recent.length ? recent.map(t => `
+    <div class="task-mini">
+      <div class="task-mini-dot dot-${t.status}"></div>
+      <div class="task-mini-text">${t.name.length > 55 ? t.name.substr(0,55)+'…' : t.name}</div>
+      <div class="task-mini-owner">${t.owner.split(' ')[0]}</div>
+    </div>
+  `).join('') : '<div class="empty-state">No tasks yet</div>';
+
+  // AEO summary
+  const totalCitePossible = state.aeo.length * 4;
+  const totalCited = state.aeo.reduce((acc, a) => acc + Object.values(a.engines).filter(Boolean).length, 0);
+  document.getElementById('aeo-summary').innerHTML = state.aeo.length ? `
+    <div style="margin-bottom:12px">
+      <div class="prog-label"><span style="color:#ccc">Overall AI Citation</span><span>${totalCited}/${totalCitePossible} engine checks</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${totalCitePossible?Math.round(totalCited/totalCitePossible*100):0}%"></div></div>
+    </div>
+    ${state.aeo.slice(0,4).map(a => {
+      const cited = Object.values(a.engines).filter(Boolean).length;
+      return `<div class="prog-item">
+        <div class="prog-label"><span style="font-size:11px;color:#ccc">${a.keyword.length>30?a.keyword.substr(0,30)+'…':a.keyword}</span><span>${cited}/4</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${cited/4*100}%"></div></div>
+      </div>`;
+    }).join('')}
+  ` : '<div class="empty-state">No AEO keywords tracked yet</div>';
+
+  const byStatus = { published: calPub, draft: state.calendar.filter(c => c.status === 'draft').length, planned: state.calendar.filter(c => c.status === 'planned').length };
+  document.getElementById('cal-summary').innerHTML = `
+    <div style="display:flex;gap:16px;margin-bottom:16px">
+      <div style="text-align:center"><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--success)">${byStatus.published}</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">PUBLISHED</div></div>
+      <div style="text-align:center"><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--warn)">${byStatus.draft}</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">IN DRAFT</div></div>
+      <div style="text-align:center"><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--muted)">${byStatus.planned}</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">PLANNED</div></div>
+    </div>
+    ${state.calendar.filter(c=>c.status!=='published').slice(0,3).map(c=>`
+      <div class="task-mini">
+        <div class="task-mini-dot" style="background:${c.status==='draft'?'var(--warn)':'var(--faint)'}"></div>
+        <div class="task-mini-text">${c.title.length>50?c.title.substr(0,50)+'…':c.title}</div>
+        <div class="task-mini-owner">${c.month.split(' ')[0]}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function aeoRate() {
+  if (!state.aeo.length) return 0;
+  const total = state.aeo.length * 4;
+  const cited = state.aeo.reduce((a,k) => a + Object.values(k.engines).filter(Boolean).length, 0);
+  return total ? Math.round(cited/total*100) : 0;
+}
+
+// ── TASKS ──
+function renderTasks() {
+  const search = (document.getElementById('task-search')||{}).value || '';
+  let filtered = state.tasks;
+  if (filters.status !== 'all') filtered = filtered.filter(t => t.status === filters.status);
+  if (filters.pillar !== 'all') filtered = filtered.filter(t => t.pillar === filters.pillar);
+  if (search) filtered = filtered.filter(t => t.name.toLowerCase().includes(search.toLowerCase()));
+
+  const statusLabel = { todo:'To Do', progress:'In Progress', done:'Done', blocked:'Blocked' };
+  document.getElementById('task-list').innerHTML = filtered.length ? filtered.map(task => `
+    <div class="task-card border-${task.status}" id="tcard-${task.id}">
+      <div class="task-check ${task.status==='done'?'checked':''}" onclick="toggleTaskDone('${task.id}')">${task.status==='done'?'✓':''}</div>
+      <div class="task-body">
+        <div class="task-name ${task.status==='done'?'done-text':''}">${task.name}</div>
+        <div class="task-meta">
+          <span class="tag tag-pillar">${task.pillar}</span>
+          <span class="tag tag-owner">${task.owner}</span>
+          <span class="tag tag-month">${task.month}</span>
+          <span class="tag tag-status-${task.status}">${statusLabel[task.status]}</span>
+        </div>
+        ${task.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:6px">${task.notes}</div>` : ''}
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn" onclick="openTaskModal('${task.id}')" title="Edit">✎</button>
+        <button class="icon-btn btn-danger" onclick="deleteTask('${task.id}')" title="Delete">✕</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No tasks match current filters</div>';
+}
+
+function setFilter(type, val, el) {
+  filters[type] = val;
+  const group = type === 'status' ? '#status-filters' : '#pillar-filters';
+  document.querySelectorAll(group + ' .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+}
+
+function toggleTaskDone(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.status = t.status === 'done' ? 'todo' : 'done';
+  t.updatedAt = Date.now();
+  save(); renderTasks();
+}
+
+function openTaskModal(id) {
+  const t = id ? state.tasks.find(x => x.id === id) : null;
+  document.getElementById('task-modal-title').textContent = t ? 'Edit Task' : 'Add Task';
+  document.getElementById('task-edit-id').value = id || '';
+  document.getElementById('task-name').value = t ? t.name : '';
+  document.getElementById('task-pillar').value = t ? t.pillar : 'Content';
+  document.getElementById('task-owner').value = t ? t.owner : 'Deepak';
+  document.getElementById('task-month').value = t ? t.month : 'May 2026';
+  document.getElementById('task-status').value = t ? t.status : 'todo';
+  document.getElementById('task-notes').value = t ? t.notes : '';
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function saveTask() {
+  const id = document.getElementById('task-edit-id').value;
+  const obj = {
+    id: id || t(),
+    name: document.getElementById('task-name').value.trim(),
+    pillar: document.getElementById('task-pillar').value,
+    owner: document.getElementById('task-owner').value,
+    month: document.getElementById('task-month').value,
+    status: document.getElementById('task-status').value,
+    notes: document.getElementById('task-notes').value.trim(),
+    updatedAt: Date.now()
+  };
+  if (!obj.name) return;
+  if (id) { const i = state.tasks.findIndex(x => x.id === id); state.tasks[i] = obj; }
+  else state.tasks.push(obj);
+  save(); closeModal('task-modal'); renderTasks();
+}
+
+function deleteTask(id) {
+  if (!confirm('Delete this task?')) return;
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save(); renderTasks();
+}
+
+// ── CALENDAR ──
+function renderCalendar() {
+  const months = [...new Set(state.calendar.map(c => c.month))].sort();
+  const filtersEl = document.getElementById('cal-month-filters');
+  filtersEl.innerHTML = `<button class="filter-btn active" onclick="calFilter('all',this)">All Months</button>` +
+    months.map(m => `<button class="filter-btn" onclick="calFilter('${m}',this)">${m}</button>`).join('');
+
+  renderCalGrid('all');
+}
+
+let calMonthFilter = 'all';
+function calFilter(month, el) {
+  calMonthFilter = month;
+  document.querySelectorAll('#cal-month-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderCalGrid(month);
+}
+
+function renderCalGrid(month) {
+  let items = state.calendar;
+  if (month !== 'all') items = items.filter(c => c.month === month);
+  const funnelColor = { BOFU: 'var(--g3)', MOFU: 'var(--g2)', 'TOFU/MOFU': 'var(--g1)', TOFU: '#444' };
+  document.getElementById('cal-grid').innerHTML = items.length ? items.map(c => `
+    <div class="cal-card status-${c.status}">
+      <div class="cal-kw">${c.keyword}</div>
+      <div class="cal-title">${c.title}</div>
+      <div class="cal-meta">
+        <span class="cal-status ${c.status}" onclick="cycleCalStatus('${c.id}')">${c.status.toUpperCase()}</span>
+        <span class="tag" style="border-color:${funnelColor[c.funnel]||'var(--faint)'};color:${funnelColor[c.funnel]||'var(--muted)'}">${c.funnel}</span>
+        <span class="tag tag-month">${c.month}</span>
+        <span class="tag tag-owner">${c.owner}</span>
+      </div>
+      ${c.url ? `<a class="cal-url" href="${c.url}" target="_blank">↗ ${c.url.replace('https://www.networkintelligence.ai','').substr(0,40)}</a>` : ''}
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn btn-sm" onclick="openCalModal('${c.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCalEntry('${c.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No content items for this filter</div>';
+}
+
+function cycleCalStatus(id) {
+  const c = state.calendar.find(x => x.id === id);
+  if (!c) return;
+  const cycle = ['planned','draft','published'];
+  c.status = cycle[(cycle.indexOf(c.status)+1) % cycle.length];
+  save(); renderCalGrid(calMonthFilter);
+}
+
+function openCalModal(id) {
+  const c = id ? state.calendar.find(x => x.id === id) : null;
+  document.getElementById('cal-edit-id').value = id || '';
+  document.getElementById('cal-kw').value = c ? c.keyword : '';
+  document.getElementById('cal-title').value = c ? c.title : '';
+  document.getElementById('cal-month').value = c ? c.month : 'May 2026';
+  document.getElementById('cal-funnel').value = c ? c.funnel : 'BOFU';
+  document.getElementById('cal-owner').value = c ? c.owner : 'Consultant';
+  document.getElementById('cal-status').value = c ? c.status : 'planned';
+  document.getElementById('cal-url').value = c ? c.url : '';
+  document.getElementById('cal-modal').classList.add('open');
+}
+
+function saveCalEntry() {
+  const id = document.getElementById('cal-edit-id').value;
+  const obj = {
+    id: id || t(),
+    keyword: document.getElementById('cal-kw').value.trim(),
+    title: document.getElementById('cal-title').value.trim(),
+    month: document.getElementById('cal-month').value,
+    funnel: document.getElementById('cal-funnel').value,
+    owner: document.getElementById('cal-owner').value,
+    status: document.getElementById('cal-status').value,
+    url: document.getElementById('cal-url').value.trim()
+  };
+  if (!obj.keyword) return;
+  if (id) { const i = state.calendar.findIndex(x => x.id === id); state.calendar[i] = obj; }
+  else state.calendar.push(obj);
+  save(); closeModal('cal-modal'); renderCalGrid(calMonthFilter);
+}
+
+function deleteCalEntry(id) {
+  if (!confirm('Remove this blog entry?')) return;
+  state.calendar = state.calendar.filter(c => c.id !== id);
+  save(); renderCalGrid(calMonthFilter);
+}
+
+// ── BACKLINKS ──
+function renderBacklinks() {
+  const statusBadge = { identified: 'color:var(--muted)', outreach: 'color:var(--warn)', negotiating: 'color:var(--g2)', acquired: 'color:var(--success)', rejected: 'color:var(--danger)' };
+  document.getElementById('link-tbody').innerHTML = state.backlinks.length ? state.backlinks.map(b => `
+    <tr>
+      <td style="font-weight:500">${b.domain}</td>
+      <td><span class="tag tag-pillar">${b.type}</span></td>
+      <td style="color:var(--muted)">${b.topic}</td>
+      <td><span class="tag tag-owner">${b.owner}</span></td>
+      <td><span style="${statusBadge[b.status]||''};font-family:'DM Mono',monospace;font-size:10px">${b.status.toUpperCase()}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">${b.date||'—'}</td>
+      <td style="color:var(--muted);font-size:11px;max-width:150px">${b.notes}</td>
+      <td>
+        <button class="icon-btn" onclick="openLinkModal('${b.id}')">✎</button>
+        <button class="icon-btn btn-danger" onclick="deleteLink('${b.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">No link opportunities tracked yet</td></tr>`;
+}
+
+function openLinkModal(id) {
+  const b = id ? state.backlinks.find(x => x.id === id) : null;
+  document.getElementById('link-edit-id').value = id || '';
+  document.getElementById('link-domain').value = b ? b.domain : '';
+  document.getElementById('link-type').value = b ? b.type : 'Guest Post';
+  document.getElementById('link-topic').value = b ? b.topic : '';
+  document.getElementById('link-owner').value = b ? b.owner : 'Deepak';
+  document.getElementById('link-status').value = b ? b.status : 'identified';
+  document.getElementById('link-notes').value = b ? b.notes : '';
+  document.getElementById('link-modal').classList.add('open');
+}
+
+function saveLinkEntry() {
+  const id = document.getElementById('link-edit-id').value;
+  const obj = {
+    id: id || t(),
+    domain: document.getElementById('link-domain').value.trim(),
+    type: document.getElementById('link-type').value,
+    topic: document.getElementById('link-topic').value.trim(),
+    owner: document.getElementById('link-owner').value,
+    status: document.getElementById('link-status').value,
+    notes: document.getElementById('link-notes').value.trim(),
+    date: new Date().toLocaleDateString('en-GB')
+  };
+  if (!obj.domain) return;
+  if (id) { const i = state.backlinks.findIndex(x => x.id === id); state.backlinks[i] = obj; }
+  else state.backlinks.push(obj);
+  save(); closeModal('link-modal'); renderBacklinks();
+}
+
+function deleteLink(id) {
+  if (!confirm('Delete this entry?')) return;
+  state.backlinks = state.backlinks.filter(b => b.id !== id);
+  save(); renderBacklinks();
+}
+
+// ── KPIs ──
+function renderKPIs() {
+  document.getElementById('kpi-table').innerHTML = `
+    <thead><tr>
+      <th>Metric</th><th>Baseline</th><th>Current</th><th>Target M3</th><th>Target M6</th><th>Target M12</th><th>Status</th><th>Tool</th>
+    </tr></thead>
+    <tbody>${state.kpis.map(k => {
+      const status = k.current ? 'on-track' : 'na-track';
+      const labels = { 'on-track':'On Track','at-risk':'At Risk','off-track':'Off Track','na-track':'Not Tracked' };
+      return `<tr>
+        <td style="color:#ddd;font-weight:500">${k.metric}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">${k.baseline}</td>
+        <td><input class="kpi-current-input" data-id="${k.id}" value="${k.current}" placeholder="Enter..." onchange="updateKPI('${k.id}',this.value)"></td>
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--g2)">${k.t3}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--g2)">${k.t6}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--g2)">${k.t12}</td>
+        <td><span class="status-dot ${status}"></span><span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">${labels[status]}</span></td>
+        <td style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)">${k.tool}</td>
+      </tr>`;
+    }).join('')}</tbody>
+  `;
+}
+
+function updateKPI(id, val) {
+  const k = state.kpis.find(x => x.id === id);
+  if (k) k.current = val;
+}
+
+function saveKPIs() { save(); }
+
+// ── AEO ──
+function renderAEO() {
+  document.getElementById('aeo-grid').innerHTML = state.aeo.length ? state.aeo.map(a => `
+    <div class="aeo-card">
+      <div class="aeo-kw">${a.keyword}</div>
+      <div class="aeo-engines">
+        ${Object.entries(a.engines).map(([eng, cited]) => `
+          <span class="engine-badge ${cited?'cited':'not-cited'}" onclick="toggleAEO('${a.id}','${eng}')">${eng}</span>
+        `).join('')}
+      </div>
+      <textarea class="aeo-note" placeholder="Notes: who's cited instead, what to fix..." onchange="updateAEONote('${a.id}',this.value)">${a.notes}</textarea>
+      <div class="aeo-date">Last checked: ${a.updated || 'Never'} <button class="icon-btn btn-danger" style="margin-left:8px" onclick="deleteAEO('${a.id}')">✕</button></div>
+    </div>
+  `).join('') : '<div class="empty-state">No AEO keywords tracked yet. Add keywords to monitor NI\'s citation in AI search engines.</div>';
+}
+
+function toggleAEO(id, engine) {
+  const a = state.aeo.find(x => x.id === id);
+  if (!a) return;
+  a.engines[engine] = !a.engines[engine];
+  a.updated = new Date().toLocaleDateString('en-GB');
+  save(); renderAEO();
+}
+
+function updateAEONote(id, val) {
+  const a = state.aeo.find(x => x.id === id);
+  if (a) { a.notes = val; save(); }
+}
+
+function deleteAEO(id) {
+  state.aeo = state.aeo.filter(a => a.id !== id);
+  save(); renderAEO();
+}
+
+function openAEOModal() { document.getElementById('aeo-kw-input').value = ''; document.getElementById('aeo-modal').classList.add('open'); }
+function saveAEOKeyword() {
+  const kw = document.getElementById('aeo-kw-input').value.trim();
+  if (!kw) return;
+  state.aeo.push({ id: t(), keyword: kw, engines: { ChatGPT: false, Perplexity: false, 'Google AI': false, 'Bing Copilot': false }, notes: '', updated: '' });
+  save(); closeModal('aeo-modal'); renderAEO();
+}
+
+// ── LISTINGS ──
+function renderListings() {
+  document.getElementById('listing-grid').innerHTML = state.listings.length ? state.listings.map(l => `
+    <div class="listing-card">
+      <div class="listing-name">${l.name}</div>
+      <div class="listing-url">${l.url}</div>
+      <span class="listing-status ${l.status}" onclick="cycleListing('${l.id}')">${l.status === 'claimed' ? '✓ Claimed & Updated' : l.status === 'pending' ? '⟳ Pending' : '○ Unclaimed'}</span>
+      ${l.notes ? `<div class="listing-notes">${l.notes}</div>` : ''}
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <a href="${l.url}" target="_blank" class="btn btn-sm">Visit ↗</a>
+        <button class="btn btn-sm btn-danger" onclick="deleteListing('${l.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-state">No directories added yet</div>';
+}
+
+function cycleListing(id) {
+  const l = state.listings.find(x => x.id === id);
+  if (!l) return;
+  const cycle = ['unclaimed','pending','claimed'];
+  l.status = cycle[(cycle.indexOf(l.status)+1) % cycle.length];
+  save(); renderListings();
+}
+
+function deleteListing(id) {
+  state.listings = state.listings.filter(l => l.id !== id);
+  save(); renderListings();
+}
+
+function openListingModal() {
+  ['list-name','list-url','list-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('list-status').value = 'unclaimed';
+  document.getElementById('listing-modal').classList.add('open');
+}
+
+function saveListing() {
+  const obj = {
+    id: t(),
+    name: document.getElementById('list-name').value.trim(),
+    url: document.getElementById('list-url').value.trim(),
+    status: document.getElementById('list-status').value,
+    notes: document.getElementById('list-notes').value.trim()
+  };
+  if (!obj.name) return;
+  state.listings.push(obj);
+  save(); closeModal('listing-modal'); renderListings();
+}
+
+// ── MODAL ──
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+// ── RENDER ALL ──
+function renderAll() { renderDashboard(); }
+
+// ── INIT ──
+document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+load();
+renderAll();
+</script>
+</body>
+</html>
